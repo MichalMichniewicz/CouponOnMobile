@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="salesrule_coupon_onmobile" resource="default" engine="innodb" comment="Salesrule Coupon OnMobile">
+        <column xsi:type="int" name="entity_id" identity="true" nullable="false" comment="Entity ID"/>
+        <column xsi:type="int" name="coupon_id" unsigned="true" nullable="false" identity="false" comment="Coupon ID"/>
+        <column xsi:type="smallint" name="on_mobile" nullable="false" default="0" comment="On Mobile"/>
+        <constraint xsi:type="primary" referenceId="SALESRULE_COUPON_ONMOBILE_ID">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SALESRULE_COUPON_ONMOBILE_COUPON_ID">
+            <column name="coupon_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SALESRULE_COUPON_ONMOBILE_FK_COUPON_ID"
+                    table="salesrule_coupon_onmobile" column="coupon_id" referenceTable="salesrule_coupon"
+                    referenceColumn="coupon_id" onDelete="CASCADE"/>
+    </table>
+</schema>

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <route url="/V1/big-teddies/coupon" method="GET">
+        <service class="BigTeddies\CouponOnMobile\Api\CouponManagementInterface" method="getList"/>
+        <resources>
+            <resource ref="BigTeddies_CouponOnMobile::coupon_view"/>
+        </resources>
+    </route>
+
+    <route url="/V1/big-teddies/coupon" method="POST">
+        <service class="BigTeddies\CouponOnMobile\Api\CouponManagementInterface" method="addCoupon"/>
+        <resources>
+            <resource ref="BigTeddies_CouponOnMobile::coupon_add"/>
+        </resources>
+    </route>
+
+    <route url="/V1/big-teddies/coupon/:couponCode" method="DELETE">
+        <service class="BigTeddies\CouponOnMobile\Api\CouponManagementInterface" method="removeCoupon"/>
+        <resources>
+            <resource ref="BigTeddies_CouponOnMobile::coupon_delete"/>
+        </resources>
+    </route>
+
+</routes>

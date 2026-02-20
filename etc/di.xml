@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\SalesRule\Model\Coupon">
+        <plugin name="save_coupon_to_mobile_table_plugin" type="BigTeddies\CouponOnMobile\Plugin\SaveCouponToOnMobile" />
+    </type>
+    <type name="Magento\QuoteGraphQl\Model\Resolver\ApplyCouponToCart">
+        <plugin name="validate_save_coupon_mobile" type="BigTeddies\CouponOnMobile\Plugin\ApplyCouponToCartOnMobile" />
+    </type>
+
+    <preference for="Magento\SalesRule\Model\ResourceModel\Rule\Collection"
+                type="BigTeddies\CouponOnMobile\Model\ResourceModel\Coupon\Collection"/>
+    <preference for="BigTeddies\CouponOnMobile\Api\CouponOnMobileRepositoryInterface"
+                type="BigTeddies\CouponOnMobile\Model\CouponOnMobileRepository"/>
+    <preference for="BigTeddies\CouponOnMobile\Api\CouponManagementInterface"
+                type="BigTeddies\CouponOnMobile\Model\CouponManagement"/>
+    <preference for="BigTeddies\CouponOnMobile\Api\Data\ResponseInterface"
+                type="BigTeddies\CouponOnMobile\Model\Data\Response" />
+</config>

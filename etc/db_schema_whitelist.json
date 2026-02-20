@@ -1,0 +1,14 @@
+{
+    "salesrule_coupon_onmobile": {
+        "column": {
+            "entity_id": true,
+            "coupon_id": true,
+            "on_mobile": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SALESRULE_COUPON_ONMOBILE_COUPON_ID": true,
+            "SALESRULE_COUPON_ONMOBILE_COUPON_ID_SALESRULE_COUPON_COUPON_ID": true
+        }
+    }
+}

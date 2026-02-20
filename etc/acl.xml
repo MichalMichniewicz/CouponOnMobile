@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="BigTeddies_CouponOnMobile::coupon" title="CouponOnMobile Management" sortOrder="6000">
+                <resource id="BigTeddies_CouponOnMobile::coupon_view"
+                          title="View Mobile Coupons"
+                          sortOrder="10"/>
+                <resource id="BigTeddies_CouponOnMobile::coupon_add"
+                          title="Add Mobile Coupons"
+                          sortOrder="20"/>
+                <resource id="BigTeddies_CouponOnMobile::coupon_delete"
+                          title="Delete Mobile Coupons"
+                          sortOrder="30"/>
+            </resource>
+        </resources>
+    </acl>
+</config>
