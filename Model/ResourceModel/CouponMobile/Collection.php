@@ -16,4 +16,17 @@ class Collection extends AbstractCollection
     {
         $this->_init(Model::class, ResourceModel::class);
     }
+
+    public function _initSelect()
+    {
+        parent::_initSelect();
+
+        $this->getSelect()->joinLeft(
+            ['sc' => $this->getTable('salesrule_coupon')],
+            'main_table.coupon_id = sc.coupon_id',
+            ['rule_id', 'code']
+        );
+
+        return $this;
+    }
 }

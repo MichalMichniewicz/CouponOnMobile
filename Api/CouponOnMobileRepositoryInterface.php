@@ -4,40 +4,36 @@ declare(strict_types=1);
 
 namespace BigTeddies\CouponOnMobile\Api;
 
-use Magento\SalesRule\Api\Data\CouponInterface;
-use Magento\SalesRule\Model\Coupon;
-use Magento\SalesRule\Model\ResourceModel\Coupon\Collection;
+use BigTeddies\CouponOnMobile\Api\Data\CouponOnMobileInterface;
+use BigTeddies\CouponOnMobile\Api\Data\ResponseInterface;
+use BigTeddies\CouponOnMobile\Model\Data\CouponOnMobile;
+use BigTeddies\CouponOnMobile\Model\ResourceModel\CouponMobile\Collection;
 
 interface CouponOnMobileRepositoryInterface
 {
-    /**
-     * Retrieves a collection of all mobile coupons.
-     *
-     * @return Collection A collection containing all mobile coupons.
-     */
     public function getAllMobileCoupons(): Collection;
 
     /**
      * Retrieves a coupon based on the given code.
      *
      * @param string $code The code of the coupon to retrieve.
-     * @return Coupon|null The coupon associated with the specified code.
+     * @return CouponOnMobile|null The coupon associated with the specified code.
      */
-    public function getCouponByCode(string $code): ?Coupon;
+    public function getCouponByCode(string $code): ?CouponOnMobile;
 
     /**
      * Saves the provided coupon data.
      *
-     * @param CouponInterface $data The coupon data to be saved.
-     * @return array<string, bool> The result of the save operation, including status and related details.
+     * @param CouponOnMobileInterface $data The coupon data to be saved.
+     * @return ResponseInterface
      */
-    public function saveCoupon(CouponInterface $data): array;
+    public function saveCoupon(CouponOnMobileInterface $data): ResponseInterface;
 
     /**
      * Deletes a coupon identified by its code.
      *
      * @param string $code The unique code of the coupon to be deleted.
-     * @return array<string, bool> An array containing the result of the deletion operation.
+     * @return ResponseInterface
      */
-    public function deleteCoupon(string $code): array;
+    public function deleteCoupon(string $code): ResponseInterface;
 }

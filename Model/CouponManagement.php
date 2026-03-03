@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace BigTeddies\CouponOnMobile\Model;
 
+use Exception;
 use BigTeddies\CouponOnMobile\Api\CouponManagementInterface;
+use BigTeddies\CouponOnMobile\Api\Data\CouponOnMobileInterface;
 use BigTeddies\CouponOnMobile\Api\Data\ResponseInterface;
 use BigTeddies\CouponOnMobile\Model\CouponOnMobileRepository;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
-use Magento\SalesRule\Api\Data\CouponInterface;
 
 class CouponManagement implements CouponManagementInterface
 {
     public function __construct(
         private readonly CouponOnMobileRepository $couponOnMobileRepository,
-        private ResponseInterface $response
     ) {
-
     }
 
     /**
@@ -34,13 +33,13 @@ class CouponManagement implements CouponManagementInterface
     /**
      * Adds a coupon to the coupon repository and returns a response indicating success or failure.
      *
-     * @param CouponInterface $coupon The coupon entity to be added.
+     * @param CouponOnMobileInterface $coupon The coupon entity to be added.
      * @return ResponseInterface A response object containing the result of the operation.
+     * @throws Exception
      */
-    public function addCoupon(CouponInterface $coupon): ResponseInterface
+    public function addCoupon(CouponOnMobileInterface $coupon): ResponseInterface
     {
-        $return = $this->couponOnMobileRepository->saveCoupon($coupon);
-        return $this->response->setSuccess($return['success'])->setMessage((string) $return['message']);
+        return $this->couponOnMobileRepository->saveCoupon($coupon);
     }
 
     /**
@@ -53,7 +52,6 @@ class CouponManagement implements CouponManagementInterface
      */
     public function removeCoupon(string $couponCode): ResponseInterface
     {
-        $return = $this->couponOnMobileRepository->deleteCoupon($couponCode);
-        return $this->response->setSuccess($return['success'])->setMessage($return['message']);
+        return $this->couponOnMobileRepository->deleteCoupon($couponCode);
     }
 }

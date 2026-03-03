@@ -16,4 +16,6 @@
                 type="BigTeddies\CouponOnMobile\Model\CouponManagement"/>
     <preference for="BigTeddies\CouponOnMobile\Api\Data\ResponseInterface"
                 type="BigTeddies\CouponOnMobile\Model\Data\Response" />
+    <preference for="BigTeddies\CouponOnMobile\Api\Data\CouponOnMobileInterface"
+                type="BigTeddies\CouponOnMobile\Model\Data\CouponOnMobile" />
 </config>

@@ -57,7 +57,7 @@ class ApplyCouponToCartOnMobile
             $coupon->getOnMobile()
             && $this->request->getHeader(DeviceInterface::HEADER_NAME) !== DeviceInterface::HEADER_VALUE_MOBILE
         ) {
-            throw new GraphQlInputException(__('Coupon can not be used on website'));
+            throw new GraphQlInputException(__('Coupon can not be used on mobile device.'));
         }
     }
 }

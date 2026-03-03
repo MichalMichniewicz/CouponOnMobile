@@ -5,30 +5,38 @@ declare(strict_types=1);
 namespace BigTeddies\CouponOnMobile\Model;
 
 use BigTeddies\CouponOnMobile\Api\CouponOnMobileRepositoryInterface;
+use BigTeddies\CouponOnMobile\Api\Data\CouponOnMobileInterface;
+use BigTeddies\CouponOnMobile\Api\Data\ResponseInterface;
+use BigTeddies\CouponOnMobile\Model\CouponMobileFactory;
+use BigTeddies\CouponOnMobile\Model\Data\CouponOnMobile;
+use BigTeddies\CouponOnMobile\Model\ResourceModel\CouponMobile as CouponOnMobileResource;
+use BigTeddies\CouponOnMobile\Model\ResourceModel\CouponMobile\Collection;
+use BigTeddies\CouponOnMobile\Model\ResourceModel\CouponMobile\CollectionFactory as CouponMobileCollectionFactory;
 use Exception;
-use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\Exception\InputException;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\SalesRule\Api\Data\CouponInterface;
-use Magento\SalesRule\Model\Coupon;
 use Magento\SalesRule\Model\CouponRepository;
-use Magento\SalesRule\Model\ResourceModel\Coupon\Collection;
-use Magento\SalesRule\Model\ResourceModel\Coupon\CollectionFactory as CouponCollectionFactory;
 use Magento\SalesRule\Model\RuleRepository;
 
 
 class CouponOnMobileRepository implements CouponOnMobileRepositoryInterface
 {
     /**
-     * @param ResourceConnection $resource
-     * @param CouponCollectionFactory $couponCollectionFactory
+     * @param CouponMobileFactory $couponMobileFactory
+     * @param CouponMobileCollectionFactory $couponMobileCollectionFactory
+     * @param CouponOnMobileResource $resource
      * @param CouponRepository $couponRepository
      * @param RuleRepository $ruleRepository
      */
     public function __construct(
-        private readonly ResourceConnection $resource,
-        private readonly CouponCollectionFactory $couponCollectionFactory,
+        private readonly CouponOnMobileInterface $couponOnMobileInterface,
+        private readonly ResponseInterface $response,
+        private readonly CouponMobileFactory $couponMobileFactory,
+        private readonly CouponMobileCollectionFactory $couponMobileCollectionFactory,
+        private readonly CouponOnMobileResource $resource,
+        private readonly CouponInterface $couponInterface,
         private readonly CouponRepository $couponRepository,
         private readonly RuleRepository $ruleRepository
     ) {
@@ -37,7 +45,7 @@ class CouponOnMobileRepository implements CouponOnMobileRepositoryInterface
     /**
      * Retrieves a collection of all mobile coupons.
      *
-     * @return Collection Collection containing coupons filtered for mobile usage.
+
      */
     public function getAllMobileCoupons(): Collection
     {
@@ -51,105 +59,82 @@ class CouponOnMobileRepository implements CouponOnMobileRepositoryInterface
      * Retrieves a coupon by its code.
      *
      * @param string $code The code of the coupon to retrieve.
-     * @return Coupon|null The coupon matching the provided code, or null if no match is found.
+     * @return CouponOnMobile|null The coupon matching the provided code, or null if no match is found.
      */
-    public function getCouponByCode(string $code): ?Coupon
+    public function getCouponByCode(string $code): ?CouponOnMobile
     {
         $collection = $this->getCouponCollection();
         $collection->addFieldToFilter('code', $code);
 
         /** @var Coupon|null $coupon */
-        $coupon = $collection->getFirstItem();
+        $coupon = $collection->getFirstItem()->getData();
+        $coupon = $this->couponOnMobileInterface->setData($coupon);
+
         if (!$coupon->getId()) {
             return null;
         }
 
         return $coupon;
-
     }
 
     /**
-     * @param CouponInterface $data
-     * @return array|bool[]
+     * @param CouponOnMobileInterface $data
+     * @return ResponseInterface
      * @throws Exception
      */
-    public function saveCoupon(CouponInterface $data): array
+    public function saveCoupon(CouponOnMobileInterface $data): ResponseInterface
     {
         try {
             $rule = $this->ruleRepository->getById($data->getRuleId());
             $rule->setCouponType('2');
             $rule->setIsActive(true);
             $this->ruleRepository->save($rule);
-            $coupon = $this->couponRepository->save($data);
+            $couponToSave = $this->couponInterface->setData($data->getData());
+            $coupon = $this->couponRepository->save($couponToSave);
             $this->saveOnMobile((int) $coupon->getId(), 1);
         }
         catch (LocalizedException $e) {
-            return [
-                'message' => $e->getMessage(),
-                'success' => false
-            ];
+            return $this->response->setSuccess(false)->setMessage($e->getMessage());
         }
 
-        return [
-            'message' => 'Coupon was saved',
-            'success' => true
-        ];
+        return $this->response->setSuccess(true)->setMessage('Coupon was saved');
     }
 
     /**
      * Deletes a coupon by its code if it exists and is mobile-compatible.
      *
      * @param string $code The unique code of the coupon to be deleted.
-     * @return array An array containing a success status and a corresponding message.
+     * @return ResponseInterface
      * @throws LocalizedException
      * @throws NoSuchEntityException
      * @throws InputException
      */
-    public function deleteCoupon(string $code): array
+    public function saveOnMobile(int $couponId, int $onMobile): void
     {
-        $coupon = $this->getCouponByCode($code);
+        $couponOnMobile = $this->couponMobileFactory->create();
+        $this->resource->load($couponOnMobile, $couponId, 'coupon_id');
+        $couponOnMobile->setData(
+            [
+                'on_mobile' => $onMobile,
+                'coupon_id' => $couponId
+            ]
+        );
 
-        if (!$coupon) {
-            return [
-                'message' => 'Coupon not found',
-                'success' => false
-            ];
+        try {
+            $this->resource->save($couponOnMobile);
+        } catch (Exception $e) {
+            throw new Exception($e->getMessage(), $e->getCode(), $e);
         }
-
-        if (!$coupon->getOnMobile()) {
-            return [
-                'message' => 'Coupon is not mobile',
-                'success' => false
-            ];
-        }
-
-        $rule = $this->ruleRepository->getById($coupon->getRuleId());
-        $rule->setCouponType('1');
-        $rule->setIsActive(false);
-        $this->ruleRepository->save($rule);
-
-        return [
-            'message' => 'Coupon was delete',
-            'success' => true
-        ];
     }
 
     /**
      * Retrieves the base coupon collection with additional filtering and joins applied.
      *
-     * @return Collection Collection containing the modified coupon data.
+
      */
     private function getCouponCollection(): Collection
     {
-        $collection = $this->couponCollectionFactory->create();
-        $collection->setPageSize(1);
-        $collection->getSelect()->joinLeft(
-            ['scm' => $collection->getTable('salesrule_coupon_onmobile')],
-            'main_table.coupon_id = scm.coupon_id',
-            ['on_mobile']
-        );
-
-        return $collection;
+        return $this->couponMobileCollectionFactory->create();
     }
 
     /**
@@ -162,14 +147,17 @@ class CouponOnMobileRepository implements CouponOnMobileRepositoryInterface
      */
     public function saveOnMobile(int $couponId, int $onMobile): void
     {
-        $data = [
-            'coupon_id' => $couponId,
-            'on_mobile' => $onMobile
-        ];
-        $connection = $this->resource->getConnection();
+        $couponOnMobile = $this->couponMobileFactory->create();
+        $this->resource->load($couponOnMobile, $couponId, 'coupon_id');
+        $couponOnMobile->setData(
+            [
+                'on_mobile' => $onMobile,
+                'coupon_id' => $couponId
+            ]
+        );
 
         try {
-            $connection->insertOnDuplicate('salesrule_coupon_onmobile', $data);
+            $this->resource->save($couponOnMobile);
         } catch (Exception $e) {
             throw new Exception($e->getMessage(), $e->getCode(), $e);
         }

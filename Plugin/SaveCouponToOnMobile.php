@@ -44,7 +44,7 @@ class SaveCouponToOnMobile
             $data['on_mobile'] = 0;
         }
 
-        $this->repository->saveOnMobile($couponId, (int) $data['on_mobile']);
+        $this->repository->saveOnMobile((int) $couponId, (int) $data['on_mobile']);
 
         return $result;
     }
